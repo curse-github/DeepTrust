@@ -263,17 +263,17 @@ async function reloadScreen() {
     const messagesDiv = document.getElementById("messages");
     messagesDiv.innerHTML = "";
     const logsSorted = logs.sort((a, b) => b.time - a.time);// reverse order
+    let messages = [];
     for (let i = 0; i < logsSorted.length; i++) {
         const log = logsSorted[i];
         if (log.type != "MSG") continue;
         if (log.data.state !== 3) continue;
-        if (log.to == selectedUser) {
-            messagesDiv.innerHTML = myUsername + ": " + await decodeMessage(log) + "<br>" + messagesDiv.innerHTML;
-        } else if (log.from == selectedUser) {
-            messagesDiv.innerHTML = selectedUser + ": " + await decodeMessage(log) + "<br>" + messagesDiv.innerHTML;
-        }
+        if (log.to == selectedUser)
+            messages.push(myUsername + ": " + await decodeMessage(log));
+        else if (log.from == selectedUser)
+            messages.push(selectedUser + ": " + await decodeMessage(log));
     }
-    
+    messagesDiv.innerHTML = messages.reverse().join("<br>");
 }
 onSwReady(async () => {
     selectedUser = window.location.pathname.replace("/messages/", "");
